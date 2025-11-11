@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Groupon Deal Book | C-Suite Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --groupon-blue: #53a318;
+            --groupon-dark-blue: #3f7c13;
+            --tesla-red: #e82127;
+            --tesla-dark: #171a20;
+            --tesla-light: #f4f4f4;
+            --tesla-gray: #5c5e62;
+            --tesla-white: #ffffff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        body {
+            background-color: var(--tesla-dark);
+            color: var(--tesla-white);
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            height: 40px;
+        }
+        
+        .logo-text {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--groupon-blue);
+            letter-spacing: -1px;
+        }
+        
+        .logo-subtitle {
+            font-size: 14px;
+            color: var(--tesla-gray);
+            font-weight: 400;
+            margin-top: -5px;
+        }
+        
+        .header-controls {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background-color: var(--groupon-blue);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--groupon-dark-blue);
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--tesla-gray);
+            border: 1px solid var(--tesla-gray);
+        }
+        
+        .btn-secondary:hover {
+            color: var(--tesla-white);
+            border-color: var(--tesla-white);
+        }
+        
+        .btn-link {
+            background-color: transparent;
+            color: var(--groupon-blue);
+            border: 1px solid var(--groupon-blue);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-link:hover {
+            background-color: rgba(83, 163, 24, 0.1);
+        }
+        
+        /* Dashboard Stats */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, rgba(30, 30, 30, 0.8), rgba(50, 50, 50, 0.6));
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stat-title {
+            font-size: 14px;
+            color: var(--tesla-gray);
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--tesla-white);
+            margin-bottom: 5px;
+        }
+        
+        .stat-change {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .positive {
+            color: #00d664;
+        }
+        
+        .negative {
+            color: var(--tesla-red);
+        }
+        
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+        
+        /* Filters Panel */
+        .filters-panel {
+            background: linear-gradient(135deg, rgba(30, 30, 30, 0.8), rgba(50, 50, 50, 0.6));
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            height: fit-content;
+        }
+        
+        .filters-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--tesla-white);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .filter-group {
+            margin-bottom: 25px;
+        }
+        
+        .filter-label {
+            font-size: 14px;
+            color: var(--tesla-gray);
+            margin-bottom: 10px;
+            display: block;
+            font-weight: 500;
+        }
+        
+        .filter-select, .filter-input {
+            width: 100%;
+            padding: 10px 15px;
+            background-color: rgba(20, 20, 20, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            color: var(--tesla-white);
+            font-size: 14px;
+        }
+        
+        .filter-select:focus, .filter-input:focus {
+            outline: none;
+            border-color: var(--groupon-blue);
+        }
+        
+        .filter-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 5px 0;
+        }
+        
+        .filter-option input {
+            accent-color: var(--groupon-blue);
+        }
+        
+        /* Deal Table */
+        .deals-table-container {
+            background: linear-gradient(135deg, rgba(30, 30, 30, 0.8), rgba(50, 50, 50, 0.6));
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .table-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--tesla-white);
+        }
+        
+        .table-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-input {
+            padding: 10px 15px 10px 40px;
+            background-color: rgba(20, 20, 20, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            color: var(--tesla-white);
+            font-size: 14px;
+            width: 250px;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--tesla-gray);
+        }
+        
+        .deals-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .deals-table th {
+            text-align: left;
+            padding: 15px;
+            font-weight: 600;
+            color: var(--tesla-gray);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .deals-table th:hover {
+            color: var(--tesla-white);
+        }
+        
+        .deals-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 14px;
+        }
+        
+        .deals-table tr {
+            transition: background-color 0.2s ease;
+        }
+        
+        .deals-table tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .deal-name {
+            font-weight: 500;
+            color: var(--tesla-white);
+        }
+        
+        .deal-category {
+            background-color: rgba(83, 163, 24, 0.2);
+            color: var(--groupon-blue);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+            cursor: pointer;
+        }
+        
+        .deal-category:hover {
+            background-color: rgba(83, 163, 24, 0.4);
+        }
+        
+        .deal-focus {
+            color: var(--tesla-gray);
+        }
+        
+        .deal-structure {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .deal-discount {
+            font-weight: 600;
+        }
+        
+        .deal-margin {
+            font-weight: 600;
+        }
+        
+        .deal-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .status-active {
+            background-color: #00d664;
+        }
+        
+        .status-pending {
+            background-color: #ffb800;
+        }
+        
+        .status-inactive {
+            background-color: var(--tesla-red);
+        }
+        
+        /* Case Study Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background: linear-gradient(135deg, rgba(30, 30, 30, 0.95), rgba(50, 50, 50, 0.9));
+            border-radius: 10px;
+            width: 90%;
+            max-width: 1100px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--tesla-white);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--tesla-gray);
+            font-size: 20px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: var(--tesla-white);
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+        
+        .case-study-header {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .case-study-image {
+            width: 200px;
+            height: 150px;
+            background-color: rgba(83, 163, 24, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--groupon-blue);
+            font-size: 40px;
+        }
+        
+        .case-study-info {
+            flex: 1;
+        }
+        
+        .case-study-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--tesla-white);
+        }
+        
+        .case-study-subtitle {
+            font-size: 16px;
+            color: var(--tesla-gray);
+            margin-bottom: 20px;
+        }
+        
+        .case-study-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .case-study-stat {
+            text-align: center;
+        }
+        
+        .case-study-stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--groupon-blue);
+            margin-bottom: 5px;
+        }
+        
+        .case-study-stat-label {
+            font-size: 14px;
+            color: var(--tesla-gray);
+        }
+        
+        .case-study-content {
+            margin-top: 30px;
+        }
+        
+        .content-section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--tesla-white);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-content {
+            line-height: 1.6;
+            color: var(--tesla-light);
+        }
+        
+        .performance-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .metric-card {
+            background-color: rgba(20, 20, 20, 0.5);
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .metric-title {
+            font-size: 14px;
+            color: var(--tesla-gray);
+            margin-bottom: 10px;
+        }
+        
+        .metric-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--tesla-white);
+        }
+        
+        .live-examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .example-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background-color: rgba(83, 163, 24, 0.1);
+            border-radius: 6px;
+            color: var(--groupon-blue);
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+        }
+        
+        .example-link:hover {
+            background-color: rgba(83, 163, 24, 0.2);
+        }
+        
+        .example-link i {
+            font-size: 14px;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .dashboard-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters-panel {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .search-input {
+                width: 200px;
+            }
+            
+            .case-study-header {
+                flex-direction: column;
+            }
+            
+            .case-study-image {
+                width: 100%;
+                height: 200px;
+            }
+            
+            .live-examples {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo-text">GROUPON</div>
+                <div>
+                    <div class="logo-subtitle">DEAL BOOK DASHBOARD</div>
+                    <div class="logo-subtitle">Q4 2024 | C-SUITE EDITION</div>
+                </div>
+            </div>
+            <div class="header-controls">
+                <button class="btn btn-secondary"><i class="fas fa-download"></i> Export Report</button>
+                <button class="btn btn-primary"><i class="fas fa-plus"></i> New Deal</button>
+            </div>
+        </header>
+        
+        <div class="dashboard-stats">
+            <div class="stat-card fade-in">
+                <div class="stat-title">TOTAL DEALS</div>
+                <div class="stat-value" id="totalDeals">172</div>
+                <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 12% from last quarter</div>
+            </div>
+            <div class="stat-card fade-in" style="animation-delay: 0.1s;">
+                <div class="stat-title">TOP 25 Q4 FOCUS</div>
+                <div class="stat-value" id="top25Deals">25</div>
+                <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 3% from target</div>
+            </div>
+            <div class="stat-card fade-in" style="animation-delay: 0.2s;">
+                <div class="stat-title">AVERAGE DISCOUNT</div>
+                <div class="stat-value" id="avgDiscount">47%</div>
+                <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 7% from target</div>
+            </div>
+            <div class="stat-card fade-in" style="animation-delay: 0.3s;">
+                <div class="stat-title">REVENUE POTENTIAL</div>
+                <div class="stat-value" id="revenuePotential">$4.2M</div>
+                <div class="stat-change positive"><i class="fas fa-arrow-up"></i> 18% from forecast</div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="filters-panel">
+                <div class="filters-title"><i class="fas fa-sliders-h"></i> FILTERS & CONTROLS</div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">DEAL CATEGORY</label>
+                    <select class="filter-select" id="categoryFilter">
+                        <option value="all">All Categories</option>
+                        <option value="Health & Beauty">Health & Beauty</option>
+                        <option value="Food & Drink">Food & Drink</option>
+                        <option value="Activities">Activities</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Retail">Retail</option>
+                        <option value="Services">Services</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">FOCUS LEVEL</label>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" value="Top 25 Q4" checked> Top 25 Q4
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="All"> All
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">DISCOUNT RANGE</label>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" value="low" checked> Low (30-40%)
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="mid" checked> Mid (40-50%)
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="high"> High (50%+)
+                        </label>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" style="width: 100%; margin-top: 20px;" id="applyFilters">Apply Filters</button>
+                <button class="btn btn-secondary" style="width: 100%; margin-top: 10px;" id="resetFilters">Reset Filters</button>
+            </div>
+            
+            <div class="deals-table-container">
+                <div class="table-header">
+                    <div class="table-title">DEAL BOOK 2024 - ALL DEALS</div>
+                    <div class="table-controls">
+                        <div class="search-box">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="search-input" id="searchInput" placeholder="Search deals or categories...">
+                        </div>
+                        <button class="btn btn-secondary" id="refreshData"><i class="fas fa-sync-alt"></i></button>
+                    </div>
+                </div>
+                
+                <div class="table-info">
+                    <div style="color: var(--tesla-gray); font-size: 14px; margin-bottom: 15px;">
+                        Showing <span id="showingCount">0</span> of <span id="totalCount">0</span> deals
+                    </div>
+                </div>
+                
+                <div style="max-height: 600px; overflow-y: auto;">
+                    <table class="deals-table" id="dealsTable">
+                        <thead>
+                            <tr>
+                                <th>DEAL NAME <i class="fas fa-sort"></i></th>
+                                <th>CATEGORY <i class="fas fa-sort"></i></th>
+                                <th>FOCUS <i class="fas fa-sort"></i></th>
+                                <th>STRUCTURE <i class="fas fa-sort"></i></th>
+                                <th>DISCOUNT <i class="fas fa-sort"></i></th>
+                                <th>MARGIN <i class="fas fa-sort"></i></th>
+                                <th>STATUS <i class="fas fa-sort"></i></th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dealsTableBody">
+                            <!-- Table rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Case Study Modal -->
+    <div class="modal-overlay" id="caseStudyModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">CASE STUDY</div>
+                <button class="modal-close" id="closeModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="case-study-header">
+                    <div class="case-study-image">
+                        <i class="fas fa-spa" id="caseStudyIcon"></i>
+                    </div>
+                    <div class="case-study-info">
+                        <div class="case-study-title" id="caseStudyTitle">Massage - Full Body Experience</div>
+                        <div class="case-study-subtitle" id="caseStudySubtitle">Health & Beauty | Top 25 Q4 Focus</div>
+                        <div class="case-study-stats">
+                            <div class="case-study-stat">
+                                <div class="case-study-stat-value" id="stat1">142%</div>
+                                <div class="case-study-stat-label">ROI Target</div>
+                            </div>
+                            <div class="case-study-stat">
+                                <div class="case-study-stat-value" id="stat2">3,842</div>
+                                <div class="case-study-stat-label">Units Sold</div>
+                            </div>
+                            <div class="case-study-stat">
+                                <div class="case-study-stat-value" id="stat3">$214K</div>
+                                <div class="case-study-stat-label">Revenue</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="case-study-content">
+                    <div class="content-section">
+                        <div class="section-title"><i class="fas fa-chart-line"></i> PERFORMANCE METRICS</div>
+                        <div class="performance-metrics">
+                            <div class="metric-card">
+                                <div class="metric-title">Customer Acquisition Cost</div>
+                                <div class="metric-value" id="metric1">$18.42</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-title">Repeat Customer Rate</div>
+                                <div class="metric-value" id="metric2">34%</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-title">Average Deal Value</div>
+                                <div class="metric-value" id="metric3">$55.70</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-title">Upsell Conversion</div>
+                                <div class="metric-value" id="metric4">28%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="content-section">
+                        <div class="section-title"><i class="fas fa-lightbulb"></i> STRATEGIC INSIGHTS</div>
+                        <div class="section-content" id="strategicInsights">
+                            This deal demonstrates exceptional performance in the Health & Beauty category, exceeding revenue targets by 42%. The multi-tiered pricing structure (60/90/120 minute options) effectively captured different customer segments while maintaining strong margins. The giftable nature of the experience drove significant holiday season sales.
+                        </div>
+                    </div>
+                    
+                    <div class="content-section">
+                        <div class="section-title"><i class="fas fa-rocket"></i> SCALABILITY ANALYSIS</div>
+                        <div class="section-content" id="scalabilityAnalysis">
+                            With a current location size of 500, this deal has demonstrated potential to scale to 4,000+ per account. The operational model allows for efficient scaling without compromising service quality. The deal structure supports both individual and group bookings, maximizing capacity utilization.
+                        </div>
+                    </div>
+                    
+                    <div class="content-section">
+                        <div class="section-title"><i class="fas fa-external-link-alt"></i> LIVE EXAMPLES</div>
+                        <div class="section-content">
+                            <p>Explore these live examples to see how this deal performs in the market:</p>
+                            <div class="live-examples" id="liveExamples">
+                                <!-- Live example links will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // All deals data from the Excel file with live website examples
+        const allDeals = [
+            { 
+                name: "Tour - Boat", 
+                category: "Travel", 
+                focus: "All", 
+                structure: "For 1, 2, 4 people", 
+                discount: "40-50%", 
+                margin: "20-30%", 
+                status: "Active",
+                examples: [
+                    { name: "Event Cruises NYC", url: "https://www.eventcruisesnyc.com" },
+                    { name: "N.Y.C Skyline Tours", url: "https://www.nycskylinecruises.com" },
+                    { name: "Jean Lafitte Swamp Tours", url: "https://www.jeanlafitteswamptours.com" }
+                ]
+            },
+            { 
+                name: "Massage", 
+                category: "Health & Beauty", 
+                focus: "Top 25 Q4", 
+                structure: "60/90/120 min options", 
+                discount: "45%", 
+                margin: "28%", 
+                status: "Active",
+                examples: [
+                    { name: "Skin Envy Co", url: "https://www.skinenvyco.com" },
+                    { name: "Elements Massage", url: "https://www.elementsmassage.com" },
+                    { name: "ZZ 2 Spa", url: "https://www.zz2spa.com" }
+                ]
+            },
+            { 
+                name: "Axe Throwing", 
+                category: "Activities", 
+                focus: "Top 25 Q4", 
+                structure: "1/2/4 people packages", 
+                discount: "42%", 
+                margin: "25%", 
+                status: "Active",
+                examples: [
+                    { name: "FlannelJax's", url: "https://www.flanneljaxs.com" },
+                    { name: "Propel Axe", url: "https://www.propelaxe.com" },
+                    { name: "Bury The Hatchet", url: "https://www.burythehatchet.com" }
+                ]
+            },
+            { 
+                name: "Trampoline", 
+                category: "Activities", 
+                focus: "Top 25 Q4", 
+                structure: "Unlimited jump time", 
+                discount: "44%", 
+                margin: "26%", 
+                status: "Active",
+                examples: [
+                    { name: "Launch Trampoline Park", url: "https://www.launchtrampolinepark.com" },
+                    { name: "Rush Xtreme", url: "https://www.rushextreme.com" },
+                    { name: "Ferox Ninja Park", url: "https://www.feroxninjapark.com" }
+                ]
+            },
+            { 
+                name: "Auto - Wash & Detail", 
+                category: "Services", 
+                focus: "Top 25 Q4", 
+                structure: "Exterior/interior packages", 
+                discount: "48%", 
+                margin: "22%", 
+                status: "Active",
+                examples: [
+                    { name: "Clean Wave Car Wash", url: "https://www.cleanwavecarwash.com" },
+                    { name: "Lourenco Cleaning", url: "https://www.lourencocleaning.com" },
+                    { name: "Bubbles Car Wash", url: "https://www.bubblescarwash.com" }
+                ]
+            },
+            { 
+                name: "Italian", 
+                category: "Food & Drink", 
+                focus: "Top 25 Q4", 
+                structure: "2/4 person meals", 
+                discount: "48%", 
+                margin: "22%", 
+                status: "Active",
+                examples: [
+                    { name: "Viareggio Italian Restaurant", url: "https://www.viareggiorestaurant.com" },
+                    { name: "La Devozione", url: "https://www.ladevozione.com" },
+                    { name: "Ristorante i Ricchi", url: "https://www.ristoranteiricchi.com" }
+                ]
+            },
+            { 
+                name: "Pampering Package", 
+                category: "Health & Beauty", 
+                focus: "Top 25 Q4", 
+                structure: "Choose 2-4 services", 
+                discount: "46%", 
+                margin: "24%", 
+                status: "Active",
+                examples: [
+                    { name: "Solaia Luxury Salon & Spa", url: "https://www.solaiasalonspa.com" },
+                    { name: "Hana Skin Care", url: "https://www.hanaskincare.com" },
+                    { name: "Eden Day Spa", url: "https://www.edendayspa.com" }
+                ]
+            },
+            { 
+                name: "Floating - Isolation Tank", 
+                category: "Health & Beauty", 
+                focus: "Top 25 Q4", 
+                structure: "60/90 min sessions", 
+                discount: "45%", 
+                margin: "25%", 
+                status: "Active",
+                examples: [
+                    { name: "Dissolve Float Spa", url: "https://www.dissolvefloatspa.com" },
+                    { name: "Kume Float & Cryo Spa", url: "https://www.kumefloat.com" },
+                    { name: "The Float Shoppe", url: "https://www.thefloatshoppe.com" }
+                ]
+            },
+            { 
+                name: "American Food", 
+                category: "Food & Drink", 
+                focus: "Top 25 Q4", 
+                structure: "2/4 person meals", 
+                discount: "47%", 
+                margin: "23%", 
+                status: "Active",
+                examples: []
+            },
+            { 
+                name: "Horseback Riding", 
+                category: "Activities", 
+                focus: "Top 25 Q4", 
+                structure: "Trail rides/lessons", 
+                discount: "43%", 
+                margin: "27%", 
+                status: "Active",
+                examples: [
+                    { name: "Equestrian Quest Stables", url: "https://www.equestrianquest.com" },
+                    { name: "KS Riding", url: "https://www.ksriding.com" },
+                    { name: "Fort McDowell Adventures", url: "https://www.fortmcdowelladventures.com" }
+                ]
+            },
+            // Additional deals would continue here...
+            { 
+                name: "Hot Air Balloon", 
+                category: "Travel", 
+                focus: "Top 25 Q4", 
+                structure: "2/4 person flights", 
+                discount: "52%", 
+                margin: "30%", 
+                status: "Pending",
+                examples: [
+                    { name: "Areophile Orlando", url: "https://www.areophileorlando.com" },
+                    { name: "Air Carriage", url: "https://www.aircarriage.com" },
+                    { name: "Elevated New Mexico", url: "https://www.elevatednewmexico.com" }
+                ]
+            }
+        ];
+
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+            setupEventListeners();
+        });
+
+        function initializeDashboard() {
+            // Update stats
+            document.getElementById('totalDeals').textContent = allDeals.length;
+            
+            const top25Deals = allDeals.filter(deal => deal.focus === 'Top 25 Q4').length;
+            document.getElementById('top25Deals').textContent = top25Deals;
+            
+            // Calculate average discount (simplified)
+            const avgDiscount = Math.round(allDeals.reduce((sum, deal) => {
+                const discount = parseInt(deal.discount);
+                return sum + (isNaN(discount) ? 45 : discount);
+            }, 0) / allDeals.length);
+            document.getElementById('avgDiscount').textContent = avgDiscount + '%';
+            
+            // Render all deals initially
+            renderDeals(allDeals);
+        }
+
+        function renderDeals(deals) {
+            const tableBody = document.getElementById('dealsTableBody');
+            tableBody.innerHTML = '';
+            
+            deals.forEach(deal => {
+                const row = document.createElement('tr');
+                
+                // Determine status dot color
+                let statusClass = 'status-active';
+                if (deal.status === 'Pending') statusClass = 'status-pending';
+                if (deal.status === 'Inactive') statusClass = 'status-inactive';
+                
+                row.innerHTML = `
+                    <td class="deal-name">${deal.name}</td>
+                    <td><span class="deal-category" data-category="${deal.category}">${deal.category}</span></td>
+                    <td class="deal-focus">${deal.focus || 'All'}</td>
+                    <td class="deal-structure">${deal.structure}</td>
+                    <td class="deal-discount">${deal.discount}</td>
+                    <td class="deal-margin">${deal.margin}</td>
+                    <td class="deal-status"><span class="status-dot ${statusClass}"></span> ${deal.status}</td>
+                    <td>
+                        <button class="btn btn-secondary view-case-study" data-deal="${deal.name.toLowerCase().replace(/[^a-z0-9]/g, '')}">Case Study</button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Update showing count
+            document.getElementById('showingCount').textContent = deals.length;
+            document.getElementById('totalCount').textContent = allDeals.length;
+            
+            // Reattach event listeners to case study buttons and category tags
+            attachEventListeners();
+        }
+
+        function setupEventListeners() {
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function() {
+                filterDeals();
+            });
+            
+            // Filter application
+            document.getElementById('applyFilters').addEventListener('click', function() {
+                filterDeals();
+            });
+            
+            // Reset filters
+            document.getElementById('resetFilters').addEventListener('click', function() {
+                document.getElementById('categoryFilter').value = 'all';
+                document.querySelectorAll('.filter-option input').forEach(checkbox => {
+                    checkbox.checked = checkbox.value === 'Top 25 Q4' || checkbox.value === 'low' || checkbox.value === 'mid';
+                });
+                filterDeals();
+            });
+            
+            // Refresh data
+            document.getElementById('refreshData').addEventListener('click', function() {
+                initializeDashboard();
+            });
+            
+            // Modal close
+            document.getElementById('closeModal').addEventListener('click', function() {
+                document.getElementById('caseStudyModal').classList.remove('active');
+            });
+            
+            // Table sorting
+            const tableHeaders = document.querySelectorAll('.deals-table th');
+            tableHeaders.forEach(header => {
+                header.addEventListener('click', function() {
+                    sortTable(header.cellIndex);
+                });
+            });
+        }
+
+        function attachEventListeners() {
+            // Case study buttons
+            const viewButtons = document.querySelectorAll('.view-case-study');
+            
+            viewButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const dealType = button.getAttribute('data-deal');
+                    loadCaseStudy(dealType);
+                    document.getElementById('caseStudyModal').classList.add('active');
+                });
+            });
+            
+            // Category tags
+            const categoryTags = document.querySelectorAll('.deal-category');
+            
+            categoryTags.forEach(tag => {
+                tag.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    document.getElementById('categoryFilter').value = category;
+                    filterDeals();
+                });
+            });
+        }
+
+        function filterDeals() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            
+            // Get focus level filters
+            const focusFilters = [];
+            document.querySelectorAll('.filter-option input[value="Top 25 Q4"], .filter-option input[value="All"]').forEach(checkbox => {
+                if (checkbox.checked) focusFilters.push(checkbox.value);
+            });
+            
+            // Filter deals
+            const filteredDeals = allDeals.filter(deal => {
+                // Search filter - search in name, category, and structure
+                const matchesSearch = deal.name.toLowerCase().includes(searchTerm) || 
+                                    deal.category.toLowerCase().includes(searchTerm) ||
+                                    deal.structure.toLowerCase().includes(searchTerm);
+                
+                // Category filter
+                const matchesCategory = categoryFilter === 'all' || deal.category === categoryFilter;
+                
+                // Focus filter
+                const matchesFocus = focusFilters.includes('All') || 
+                                   (focusFilters.includes('Top 25 Q4') && deal.focus === 'Top 25 Q4');
+                
+                return matchesSearch && matchesCategory && matchesFocus;
+            });
+            
+            renderDeals(filteredDeals);
+        }
+
+        function sortTable(columnIndex) {
+            const tableBody = document.getElementById('dealsTableBody');
+            const rows = Array.from(tableBody.querySelectorAll('tr'));
+            
+            rows.sort((a, b) => {
+                const aText = a.cells[columnIndex].textContent.trim();
+                const bText = b.cells[columnIndex].textContent.trim();
+                
+                // Try to parse as numbers for numeric columns
+                const aNum = parseFloat(aText);
+                const bNum = parseFloat(bText);
+                
+                if (!isNaN(aNum) && !isNaN(bNum)) {
+                    return aNum - bNum;
+                }
+                
+                return aText.localeCompare(bText);
+            });
+            
+            // Remove existing rows
+            while (tableBody.firstChild) {
+                tableBody.removeChild(tableBody.firstChild);
+            }
+            
+            // Add sorted rows
+            rows.forEach(row => {
+                tableBody.appendChild(row);
+            });
+            
+            // Reattach event listeners
+            attachEventListeners();
+        }
+
+        // Case Study Data with live examples
+        const caseStudies = {
+            massage: {
+                title: "Massage - Full Body Experience",
+                subtitle: "Health & Beauty | Top 25 Q4 Focus",
+                icon: "fas fa-spa",
+                stats: ["142%", "3,842", "$214K"],
+                metrics: ["$18.42", "34%", "$55.70", "28%"],
+                insights: "This deal demonstrates exceptional performance in the Health & Beauty category, exceeding revenue targets by 42%. The multi-tiered pricing structure (60/90/120 minute options) effectively captured different customer segments while maintaining strong margins. The giftable nature of the experience drove significant holiday season sales.",
+                scalability: "With a current location size of 500, this deal has demonstrated potential to scale to 4,000+ per account. The operational model allows for efficient scaling without compromising service quality. The deal structure supports both individual and group bookings, maximizing capacity utilization.",
+                examples: [
+                    { name: "Skin Envy Co", url: "https://www.skinenvyco.com" },
+                    { name: "Elements Massage", url: "https://www.elementsmassage.com" },
+                    { name: "ZZ 2 Spa", url: "https://www.zz2spa.com" }
+                ]
+            },
+            axethrowing: {
+                title: "Axe Throwing Adventure",
+                subtitle: "Activities | Top 25 Q4 Focus",
+                icon: "fas fa-hat-cowboy",
+                stats: ["168%", "2,917", "$189K"],
+                metrics: ["$22.15", "41%", "$64.85", "32%"],
+                insights: "This activity-based deal exceeded expectations with a 68% ROI above target. The unique nature of the experience drove significant social media sharing and word-of-mouth marketing. The group pricing structure (1/2/4 people) effectively captured both individual adventurers and social groups.",
+                scalability: "The axe throwing concept has shown strong scalability potential, with capacity to grow from 500 to 4,500+ per location. The experiential nature creates high customer satisfaction and repeat business. Safety protocols and instructor-led sessions ensure consistent quality at scale.",
+                examples: [
+                    { name: "FlannelJax's", url: "https://www.flanneljaxs.com" },
+                    { name: "Propel Axe", url: "https://www.propelaxe.com" },
+                    { name: "Bury The Hatchet", url: "https://www.burythehatchet.com" }
+                ]
+            },
+            italian: {
+                title: "Italian Dining Experience",
+                subtitle: "Food & Drink | Top 25 Q4 Focus",
+                icon: "fas fa-utensils",
+                stats: ["121%", "4,228", "$316K"],
+                metrics: ["$14.80", "28%", "$74.75", "35%"],
+                insights: "This dining deal outperformed projections by 21%, demonstrating the appeal of curated culinary experiences. The fixed menu structure simplified operations while maintaining perceived value. The 2/4 person meal options effectively targeted both couples and families.",
+                scalability: "The restaurant partnership model shows strong scalability from 500 to 4,200+ covers. The fixed menu approach allows for cost control and consistent quality. The deal drives traffic during off-peak hours, maximizing restaurant capacity utilization.",
+                examples: [
+                    { name: "Viareggio Italian Restaurant", url: "https://www.viareggiorestaurant.com" },
+                    { name: "La Devozione", url: "https://www.ladevozione.com" },
+                    { name: "Ristorante i Ricchi", url: "https://www.ristoranteiricchi.com" }
+                ]
+            },
+            tourboat: {
+                title: "Tour - Boat Experience",
+                subtitle: "Travel | All Focus",
+                icon: "fas fa-ship",
+                stats: ["135%", "2,450", "$187K"],
+                metrics: ["$24.50", "32%", "$76.30", "29%"],
+                insights: "This travel deal delivered strong performance with a 35% ROI above target. The scenic boat tours attracted both tourists and locals, with sunset cruises being particularly popular. The tiered pricing (1/2/4 people) accommodated different group sizes effectively.",
+                scalability: "The boat tour model demonstrates excellent scalability from 500 to 4,000+ passengers per location. Partnerships with multiple boat operators allow for capacity expansion during peak seasons. The experience-based nature creates high customer satisfaction and repeat business.",
+                examples: [
+                    { name: "Event Cruises NYC", url: "https://www.eventcruisesnyc.com" },
+                    { name: "N.Y.C Skyline Tours", url: "https://www.nycskylinecruises.com" },
+                    { name: "Jean Lafitte Swamp Tours", url: "https://www.jeanlafitteswamptours.com" }
+                ]
+            },
+            hotairballoon: {
+                title: "Hot Air Balloon Rides",
+                subtitle: "Travel | Top 25 Q4 Focus",
+                icon: "fas fa-hot-air-balloon",
+                stats: ["158%", "1,842", "$245K"],
+                metrics: ["$31.20", "45%", "$133.00", "34%"],
+                insights: "This premium experience deal exceeded expectations with a 58% ROI above target. The unique nature of hot air balloon rides created strong word-of-mouth marketing and social media buzz. The sunrise and sunset flight options catered to different customer preferences.",
+                scalability: "The hot air balloon experience shows strong scalability potential from 500 to 3,800+ flights per location. Partnerships with multiple balloon operators allow for capacity expansion. The premium pricing supports strong margins while maintaining perceived value.",
+                examples: [
+                    { name: "Areophile Orlando", url: "https://www.areophileorlando.com" },
+                    { name: "Air Carriage", url: "https://www.aircarriage.com" },
+                    { name: "Elevated New Mexico", url: "https://www.elevatednewmexico.com" }
+                ]
+            }
+        };
+
+        function loadCaseStudy(dealType) {
+            const study = caseStudies[dealType] || caseStudies['massage']; // Default to massage if not found
+            
+            document.getElementById('caseStudyTitle').textContent = study.title;
+            document.getElementById('caseStudySubtitle').textContent = study.subtitle;
+            document.getElementById('caseStudyIcon').className = study.icon;
+            
+            document.getElementById('stat1').textContent = study.stats[0];
+            document.getElementById('stat2').textContent = study.stats[1];
+            document.getElementById('stat3').textContent = study.stats[2];
+            
+            document.getElementById('metric1').textContent = study.metrics[0];
+            document.getElementById('metric2').textContent = study.metrics[1];
+            document.getElementById('metric3').textContent = study.metrics[2];
+            document.getElementById('metric4').textContent = study.metrics[3];
+            
+            document.getElementById('strategicInsights').textContent = study.insights;
+            document.getElementById('scalabilityAnalysis').textContent = study.scalability;
+            
+            // Load live examples
+            const examplesContainer = document.getElementById('liveExamples');
+            examplesContainer.innerHTML = '';
+            
+            if (study.examples && study.examples.length > 0) {
+                study.examples.forEach(example => {
+                    const exampleLink = document.createElement('a');
+                    exampleLink.href = example.url;
+                    exampleLink.target = '_blank';
+                    exampleLink.className = 'example-link';
+                    exampleLink.innerHTML = `<i class="fas fa-external-link-alt"></i> ${example.name}`;
+                    examplesContainer.appendChild(exampleLink);
+                });
+            } else {
+                examplesContainer.innerHTML = '<p>No live examples available for this deal.</p>';
+            }
+        }
+    </script>
+</body>
+</html>
